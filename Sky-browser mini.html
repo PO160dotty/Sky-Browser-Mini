@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sky – New Tab</title>
+<style>
+:root {
+  --bg-color: #111;
+  --text-color: #fff;
+  --input-bg: #222;
+  --button-bg: #444;
+  --button-hover: #555;
+  --history-bg: #222;
+  --history-hover: #333;
+  --bookmark-bg: #333;
+  --bookmark-hover: #555;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  transition: background 0.4s, color 0.4s;
+}
+
+/* Centered name and toolbar */
+#sky {
+  margin-top: 120px; /* pushed closer to the middle */
+  margin-bottom: 20px;
+  font-size: 96px;
+  font-weight: bold;
+  letter-spacing: 6px;
+  animation: colorShift 12s linear infinite;
+  text-align: center;
+  transition: margin-top 0.4s;
+}
+
+@keyframes colorShift {
+  0%   { color: #ff5f6d; }
+  10%  { color: #ffc371; }
+  20%  { color: #47e6b1; }
+  30%  { color: #6a5af9; }
+  40%  { color: #ff61a6; }
+  50%  { color: #5ddcff; }
+  60%  { color: #ff7a59; }
+  70%  { color: #f9f871; }
+  80%  { color: #c77dff; }
+  90%  { color: #7cffb2; }
+  100% { color: #ff5f6d; }
+}
+
+#search-container {
+  display: flex;
+  flex-direction: column;
+  width: 60%;
+  max-width: 600px;
+  position: relative;
+  transition: margin-top 0.4s;
+  margin-top: 0; /* below the name */
+}
+
+#input-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+#address {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+  background: var(--input-bg);
+  color: var(--text-color);
+  transition: background 0.4s, color 0.4s;
+}
+
+button {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--button-bg);
+  color: var(--text-color);
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.4s, color 0.4s;
+}
+
+button:hover { background: var(--button-hover); }
+
+#history {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  display: none;
+  flex-direction: column;
+  background: var(--history-bg);
+  border-radius: 6px;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+  transition: background 0.4s;
+}
+
+.history-item {
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.history-item:hover { background: var(--history-hover); }
+
+#modeToggle, #langToggle, #bookmarkBtn, #deleteBtn {
+  position: fixed;
+  top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: var(--button-bg);
+  color: var(--text-color);
+  transition: background 0.4s, color 0.4s;
+  z-index: 200;
+}
+
+#modeToggle { right: 10px; }
+#langToggle { right: 100px; }
+#bookmarkBtn { right: 190px; }
+#deleteBtn { right: 280px; }
+
+#bookmarkForm {
+  display: none;
+  position: fixed;
+  top: 60px;
+  right: 10px;
+  background: var(--bookmark-bg);
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  z-index: 201;
+}
+
+#bookmarkForm input {
+  display: block;
+  margin: 5px 0;
+  padding: 6px 10px;
+  width: 180px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  background: #444;
+  color: #fff;
+}
+
+#bookmarkForm button { width: 100%; margin-top: 5px; }
+
+#bookmarksDisplay {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  transition: max-height 0.4s;
+  max-height: 0;
+  overflow: hidden;
+}
+
+.bookmark {
+  background: var(--bookmark-bg);
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.bookmark:hover { background: var(--bookmark-hover); }
+
+/* DELETE POPUP */
+#deletePopup {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  background: var(--bg-color);
+  color: var(--text-color);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+  z-index: 300;
+  text-align: center;
+}
+
+#deletePopup button {
+  margin: 10px;
+}
+
+@media (max-width: 500px) {
+  #sky { font-size: 64px; margin-top: 80px; }
+  #search-container { width: 90%; }
+  #input-row { flex-direction: column; }
+  button { width: 100%; }
+  #langToggle, #modeToggle, #bookmarkBtn, #deleteBtn { top: auto; bottom: 10px; right: 10px; }
+  #bookmarkForm { top: auto; bottom: 50px; }
+}
+</style>
+</head>
+<body>
+
+<div id="sky">Sky</div>
+<div id="bookmarksDisplay"></div>
+
+<div id="search-container">
+  <div id="input-row">
+    <input id="address" placeholder="Search or enter a URL">
+    <button id="go">Go</button>
+    <button id="newTab">New Tab</button>
+  </div>
+  <div id="history"></div>
+</div>
+
+<!-- Buttons -->
+<button id="bookmarkBtn">⭐</button>
+<button id="langToggle">EN</button>
+<button id="modeToggle">🌙</button>
+<button id="deleteBtn">🗑️</button>
+
+<!-- Bookmark Form -->
+<div id="bookmarkForm">
+  <input id="bookmarkName" placeholder="Bookmark Name">
+  <input id="bookmarkURL" placeholder="Bookmark URL">
+  <button id="addBookmarkBtn">Add Bookmark</button>
+</div>
+
+<!-- Delete Popup -->
+<div id="deletePopup">
+  <p>Are you sure you want to delete everything?</p>
+  <button id="confirmDelete">Yes</button>
+  <button id="cancelDelete">No</button>
+</div>
+
+<script>
+const address = document.getElementById("address");
+const goBtn = document.getElementById("go");
+const newTabBtn = document.getElementById("newTab");
+const historyContainer = document.getElementById("history");
+const modeToggle = document.getElementById("modeToggle");
+const langToggle = document.getElementById("langToggle");
+const bookmarkBtn = document.getElementById("bookmarkBtn");
+const bookmarkForm = document.getElementById("bookmarkForm");
+const addBookmarkBtn = document.getElementById("addBookmarkBtn");
+const bookmarkNameInput = document.getElementById("bookmarkName");
+const bookmarkURLInput = document.getElementById("bookmarkURL");
+const bookmarksDisplay = document.getElementById("bookmarksDisplay");
+const sky = document.getElementById("sky");
+const searchContainer = document.getElementById("search-container");
+const deleteBtn = document.getElementById("deleteBtn");
+const deletePopup = document.getElementById("deletePopup");
+const confirmDelete = document.getElementById("confirmDelete");
+const cancelDelete = document.getElementById("cancelDelete");
+
+let searchHistory = JSON.parse(localStorage.getItem("skyHistory") || "[]");
+let bookmarks = JSON.parse(localStorage.getItem("skyBookmarks") || "[]");
+
+// --- DARK/LIGHT MODE ---
+function setMode(mode) {
+  if(mode==="light"){
+    document.documentElement.style.setProperty('--bg-color','#fff');
+    document.documentElement.style.setProperty('--text-color','#111');
+    document.documentElement.style.setProperty('--input-bg','#eee');
+    document.documentElement.style.setProperty('--button-bg','#ccc');
+    document.documentElement.style.setProperty('--button-hover','#bbb');
+    document.documentElement.style.setProperty('--history-bg','#eee');
+    document.documentElement.style.setProperty('--history-hover','#ddd');
+    document.documentElement.style.setProperty('--bookmark-bg','#ddd');
+    document.documentElement.style.setProperty('--bookmark-hover','#bbb');
+    modeToggle.textContent="🌞";
+  }else{
+    document.documentElement.style.setProperty('--bg-color','#111');
+    document.documentElement.style.setProperty('--text-color','#fff');
+    document.documentElement.style.setProperty('--input-bg','#222');
+    document.documentElement.style.setProperty('--button-bg','#444');
+    document.documentElement.style.setProperty('--button-hover','#555');
+    document.documentElement.style.setProperty('--history-bg','#222');
+    document.documentElement.style.setProperty('--history-hover','#333');
+    document.documentElement.style.setProperty('--bookmark-bg','#333');
+    document.documentElement.style.setProperty('--bookmark-hover','#555');
+    modeToggle.textContent="🌙";
+  }
+  localStorage.setItem("skyMode",mode);
+}
+setMode(localStorage.getItem("skyMode") || "dark");
+modeToggle.addEventListener("click",()=>setMode(localStorage.getItem("skyMode")==="dark"?"light":"dark"));
+
+// --- LANGUAGE ---
+const languages = ["EN","ES","FR","DE"];
+function setLanguage(lang){ localStorage.setItem("skyLang",lang); langToggle.textContent=lang;}
+setLanguage(localStorage.getItem("skyLang")||"EN");
+langToggle.addEventListener("click",()=>{ let index=languages.indexOf(localStorage.getItem("skyLang")||"EN"); index=(index+1)%languages.length; setLanguage(languages[index]); });
+
+// --- SEARCH HISTORY ---
+function looksLikeURL(text){ return text.startsWith("http://")||text.startsWith("https://")||text.includes("."); }
+function openInNewTab(url){ const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();}
+function updateHistoryDropdown(filter=""){ historyContainer.innerHTML=""; const filtered=searchHistory.filter(item=>item.toLowerCase().includes(filter.toLowerCase())); if(!filtered.length){historyContainer.style.display="none";return;} filtered.slice().reverse().forEach(item=>{ const div=document.createElement("div"); div.className="history-item"; div.textContent=item; div.addEventListener("click",()=>{address.value=item;handleGo();historyContainer.style.display="none";}); historyContainer.appendChild(div);}); const rect=address.getBoundingClientRect(); const spaceBelow=window.innerHeight-rect.bottom-10; historyContainer.style.maxHeight=spaceBelow+"px"; historyContainer.style.display="flex";}
+function addToHistory(text){ if(!text||searchHistory.includes(text))return; searchHistory.push(text); if(searchHistory.length>50) searchHistory.shift(); localStorage.setItem("skyHistory",JSON.stringify(searchHistory)); }
+function handleGo(){ const text=address.value.trim(); if(!text)return; const query=encodeURIComponent(text); const lang=localStorage.getItem("skyLang")||"EN"; const url=looksLikeURL(text)?(text.startsWith("http")?text:"https://"+text):`https://www.google.com/search?q=${query}&hl=${lang.toLowerCase()}`; if(looksLikeURL(text)) location.href=url; else openInNewTab(url); addToHistory(text); historyContainer.style.display="none"; }
+
+// --- BOOKMARKS ---
+function renderBookmarks(){ bookmarksDisplay.innerHTML=""; if(bookmarks.length===0){bookmarksDisplay.style.maxHeight="0"; sky.style.marginTop="120px"; searchContainer.style.marginTop="0"; return;} bookmarks.forEach(b=>{ const div=document.createElement("div"); div.className="bookmark"; div.textContent=b.name; div.addEventListener("click",()=>openInNewTab(b.url)); bookmarksDisplay.appendChild(div);}); bookmarksDisplay.style.maxHeight="200px"; sky.style.marginTop="120px"; searchContainer.style.marginTop="10px";}
+bookmarkBtn.addEventListener("click",()=>bookmarkForm.style.display=bookmarkForm.style.display==="none"?"block":"none");
+addBookmarkBtn.addEventListener("click",()=>{ const name=bookmarkNameInput.value.trim(); let url=bookmarkURLInput.value.trim(); if(!name||!url)return; if(!url.startsWith("http")) url="https://"+url; bookmarks.push({name,url}); localStorage.setItem("skyBookmarks",JSON.stringify(bookmarks)); bookmarkNameInput.value=""; bookmarkURLInput.value=""; bookmarkForm.style.display="none"; renderBookmarks(); });
+
+// --- DELETE EVERYTHING ---
+deleteBtn.addEventListener("click",()=>{ deletePopup.style.display="block"; });
+cancelDelete.addEventListener("click",()=>{ deletePopup.style.display="none"; });
+confirmDelete.addEventListener("click",()=>{ 
+  bookmarks=[]; searchHistory=[]; 
+  localStorage.removeItem("skyBookmarks"); 
+  localStorage.removeItem("skyHistory"); 
+  renderBookmarks(); 
+  deletePopup.style.display="none"; 
+});
+
+// --- EVENT LISTENERS ---
+address.addEventListener("input",()=>{address.value.trim()!==""?updateHistoryDropdown(address.value):historyContainer.style.display="none";});
+address.addEventListener("keydown",e=>{if(e.key==="Enter")handleGo();});
+goBtn.addEventListener("click",handleGo);
+newTabBtn.addEventListener("click",()=>openInNewTab(location.href));
+document.addEventListener("click",e=>{ if(!historyContainer.contains(e.target)&&e.target!==address) historyContainer.style.display="none"; if(!bookmarkForm.contains(e.target)&&e.target!==bookmarkBtn) bookmarkForm.style.display="none"; });
+
+renderBookmarks();
+address.focus();
+</script>
+</body>
+</html>
